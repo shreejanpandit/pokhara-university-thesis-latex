@@ -1,64 +1,71 @@
 \chapter{INTRODUCTION}
 
-\section{Background}
-Email communication underpins administrative, financial, and academic correspondence across public and private institutions \parencite{kunwar2019}. Because the baseline Simple Mail Transfer Protocol (SMTP) lacks built-in origin verification, attackers can forge sender headers unless domain owners publish explicit DNS authentication policies \parencite{kucherawy2015,kitterman2014}. As illustrated in Fig.~\ref{fig:auth-pipeline}, receiving mail servers evaluate SPF and DMARC records published in DNS to classify incoming messages.
+\section{Background and Context}
+Electronic mail allows any sender to populate an arbitrary address in the visible \texttt{From:} header unless domain-level cryptographic or infrastructure controls are enforced. Two complementary public Domain Name System (DNS) standards, the Sender Policy Framework (SPF) and Domain-based Message Authentication, Reporting, and Conformance (DMARC), enable domain owners to declare authorized outbound mail servers and instruct receiving servers how to treat unauthenticated mail \parencite{kitterman2014rfc7208,herr2026rfc9989}.
+
+Under SPF, a domain publishes a TXT record specifying which IP addresses or hostnames may transmit mail on its behalf \parencite{kitterman2014rfc7208}. DMARC builds upon SPF and DomainKeys Identified Mail (DKIM) by requiring identifier alignment with the \texttt{From:} domain and declaring a policy at \texttt{\_dmarc.<domain>}: \texttt{p=none} (monitor only), \texttt{p=quarantine} (mark suspicious), or \texttt{p=reject} (refuse delivery), alongside reporting addresses for aggregate and failure telemetry \parencite{herr2026rfc9989,brotman2026rfc9990,jones2026rfc9991}. As illustrated in Fig.~\ref{fig:dmarc-flow}, receiving mail transfer agents evaluate these DNS policies before accepting or filtering incoming mail.
 
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=1.1cm,
+  node distance=1.0cm,
   box/.style={draw, minimum width=2.7cm, minimum height=1.0cm, align=center, font=\fontsize{11}{13}\selectfont},
   dashedbox/.style={draw, dashed, minimum width=2.7cm, minimum height=1.0cm, align=center, font=\fontsize{11}{13}\selectfont},
   arr/.style={-{Stealth[length=2.2mm]}, thick}
 ]
-\node[dashedbox] (msg) {Incoming\\SMTP Mail};
-\node[box, right=of msg] (spf) {SPF Lookup\\(TXT Record)};
-\node[box, line width=1.2pt, right=of spf] (dmarc) {DMARC Policy\\Evaluation};
-\node[dashedbox, right=of dmarc] (act) {Deliver /\\Quarantine / Reject};
-\draw[arr] (msg) -- (spf);
-\draw[arr] (spf) -- (dmarc);
-\draw[arr] (dmarc) -- (act);
+\node[dashedbox] (mail) {Incoming\\SMTP Mail};
+\node[box, right=of mail] (spf) {SPF / DKIM\\Alignment};
+\node[box, line width=1.2pt, right=of spf] (walk) {RFC 9989\\DNS Tree Walk};
+\node[dashedbox, right=of walk] (act) {Accept /\\Quarantine / Reject};
+\draw[arr] (mail) -- (spf);
+\draw[arr] (spf) -- (walk);
+\draw[arr] (walk) -- (act);
 \end{tikzpicture}
-\caption{Demonstration email authentication flow across SPF and DMARC DNS checks (dashed boxes denote message boundaries; thick border denotes policy enforcement).}
-\label{fig:auth-pipeline}
+\caption{Overview of DMARC policy discovery and receiver disposition under RFC 9989 (dashed boxes denote message boundaries; thick border denotes policy tree-walk evaluation).}
+\label{fig:dmarc-flow}
 \end{figure}
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat \parencite{acharya2019}.
+In May 2026, RFC 9989 replaced RFC 7489 as the current DMARC specification \parencite{herr2026rfc9989,kucherawy2015rfc7489}. This revision introduced material changes for empirical measurement: the partial-enforcement \texttt{pct} tag is deprecated and ignored by conforming receivers, a new \texttt{np} tag governs non-existent subdomains, and policy inheritance is resolved through a DNS tree walk of up to eight labels rather than a static public suffix list \parencite{herr2026rfc9989}. Measurement studies conducted after May 2026 must therefore explicitly distinguish RFC 9989 outcomes from legacy RFC 7489 classifications.
 
-\section{Statement of the Problem}
-Although DNS authentication standards are mature, empirical measurements frequently observe widespread misconfigurations such as permissive DMARC monitoring policies, broken SPF lookup chains, and unauthenticated non-mail domains \parencite{hu2018}. Without systematic passive DNS auditing, organizations remain unaware that their domains can still be impersonated.
+\section{Problem Statement}
+Despite widespread reliance on institutional email by ministries, local municipalities, financial institutions, and universities in Nepal, no cross-sector baseline has quantified how many official domains publish an enforcing DMARC policy under RFC 9989. Furthermore, it remains unclear which configuration mistakes occur in practice, how heavily national government email security depends on shared hosting templates, and whether responsible notification to the National Cyber Security Centre (NCSC) alters deployment rates over subsequent weeks.
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet.
+\section{Research Gap}
+Prior studies have established passive DNS measurement techniques globally \parencite{durumeric2015,maroofi2021,tatang2021} and across higher-education or sub-national government censuses \parencite{khalil2026,gebhard2023}. Existing open tools such as \texttt{checkdmarc} \parencite{whalen_checkdmarc} and \texttt{Internet.nl} \parencite{internetnl} already implement standard validation checks; therefore, building another checker is not a research contribution. While a multi-country longitudinal dataset included 98 Nepali \texttt{gov.np} names measured in September 2025 \parencite{luvizotto2026,luvizotto2026data}, it did not cover regulator-curated Nepali financial and higher-education institutions, evaluate mail-domain routing, or examine the shared national government platform.
 
 \section{Research Questions}
-This demonstration study outlines the following research questions:
+This study investigates four research questions:
 \begin{enumerate}
-\item What proportion of sampled institutional domains enforce a quarantine or reject DMARC policy?
-\item Which SPF and DMARC syntax or lookup misconfigurations occur most frequently across sectors?
-\item How strongly is policy enforcement correlated with shared mail hosting infrastructure?
+\item What share of Nepali government, financial, and higher-education mail domains can be spoofed under RFC 9989 (lacking a \texttt{quarantine} or \texttt{reject} policy), disaggregated by sector?
+\item Which SPF, DMARC, MX, and cross-domain report-authorization misconfigurations occur, and how are they distributed across sectors?
+\item How concentrated is email authentication posture on the shared \texttt{mx<n>.nepal.gov.np} government mail platform, and which domain features are associated with enforcement?
+\item How do DNS records evolve over weekly snapshots following responsible disclosure, or as an observational baseline prior to intervention?
 \end{enumerate}
 
 \section{Research Objectives}
 
 \subsection{General Objective}
-The general objective of this demonstration template is to measure email spoofing protection across institutional domains through passive DNS analysis of SPF and DMARC records.
+The general objective of this research is to measure email spoofing protection across Nepali public-interest institutions using passive public DNS analysis under RFC 9989, diagnose structural and operator-level misconfigurations, and establish a longitudinal baseline for responsible notification.
 
 \subsection{Specific Objectives}
-The specific objectives are:
+The specific objectives of this research are:
 \begin{enumerate}
-\item To construct a reproducible domain inventory and passive DNS query pipeline.
-\item To classify SPF and DMARC deployment states and syntax errors according to standard specifications.
-\item To evaluate protection disparities across institutional sectors and shared mail platforms.
+\item To compile a documented, regulator-grounded inventory of Nepali institutions mapped to their actual email domains and measure DMARC protection under RFC 9989 alongside an RFC 7489 sensitivity check.
+\item To classify domain-level syntax errors, weak policy settings, non-mail domain exposure, and operator-level report-authorization gaps under RFC 9990 and RFC 9991.
+\item To quantify template homogeneity on the shared government mail infrastructure and model statistical associations with DMARC enforcement.
+\item To track weekly record stability and remediation dynamics across consecutive DNS snapshots.
 \end{enumerate}
 
 \section{Scope and Limitation of the Study}
-This template demonstrates passive DNS measurement of public MX, SPF, and DMARC TXT records. Active SMTP probing, DKIM signature verification of live mail bodies, and internal server log inspection fall outside the scope of passive measurement.
+This study evaluates public MX, SPF, and DMARC DNS records (with DKIM selector probes, MTA-STS, TLS-RPT, and DNSSEC recorded as secondary indicators) across Nepali government, banking, capital-market, insurance, payment, telecom, and university domains. It does not send test messages, transmit forged emails, scan server ports, or inspect web TLS certificates. Key limitations include the inability to measure whether receiving mail providers actually honor published policies in delivery, fixed-selector lower bounds for DKIM detection, and 233 listed institutions that could not be reliably matched to a domain name without guesswork.
 
 \section{Terminologies and Definitions}
 \begin{itemize}
-\item \textbf{Sender Policy Framework (SPF):} A DNS TXT mechanism specifying authorized sending IP addresses for a domain \parencite{kitterman2014}.
-\item \textbf{DMARC Enforcement:} A policy state (\texttt{p=quarantine} or \texttt{p=reject}) instructing receivers to filter messages failing alignment \parencite{kucherawy2015}.
+\item \textbf{Mail Domain:} A domain name publishing at least one MX resource record that is not a null MX (\texttt{0 .}).
+\item \textbf{Spoofable Domain:} A mail domain whose effective RFC 9989 DMARC policy is \texttt{p=none} or absent, leaving receivers without instructions to quarantine or reject unauthenticated mail.
+\item \textbf{Non-Mail Name:} A domain name without a valid MX record; fully locking such a name against spoofing requires both \texttt{v=spf1 -all} and DMARC \texttt{p=reject}.
+\item \textbf{Report-Address Authorization:} The DNS TXT verification record required by RFC 9990 and RFC 9991 when a domain directs aggregate or failure DMARC reports to an external organization.
 \end{itemize}
 
 \section{Organization of the Thesis}
-Chapter 2 reviews prior literature on email authentication protocols and passive DNS measurement. Chapter 3 details the research design, dataset structure, and classification equations. Chapter 4 presents demonstration results and discussion. Chapter 5 concludes the template and outlines recommendations.
+Chapter 2 reviews the governing IETF standards and empirical email-authentication literature. Chapter 3 details the population construction, passive DNS measurement instrument, validation against reference software, mathematical formulation, and ethical safeguards. Chapter 4 presents and discusses the empirical findings across all four research questions. Chapter 5 summarizes the conclusions, contributions, and actionable recommendations for operators and regulators.

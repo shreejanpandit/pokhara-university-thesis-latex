@@ -4,6 +4,7 @@ A ready-to-compile LaTeX template strictly implementing **Pokhara University, Fa
 
 - Exact typography, margins, preliminary pages, TOC/LOT/LOF formatting, and Harvard citations (`pu-fost-thesis.cls`)
 - Official guideline PDF included for side-by-side verification ([`docs/MSC_Thesis_Guidelines_PU_FoST_2019.pdf`](docs/MSC_Thesis_Guidelines_PU_FoST_2019.pdf))
+- Complete, public-safe **full sample MSc thesis** (`main.pdf`, 34 pages) demonstrating email authentication & spoofing posture measurement under RFC 9989 using aggregate statistics and `[Your Full Name]` placeholders
 - Zero-dependency **Word (`.docx`) / Markdown (`.md`) / Text (`.txt`) → PU LaTeX** converter (`tools/convert_to_pu_latex.py`)
 - Automated guideline compliance checker (`tools/verify_guideline.py`)
 - Ready-to-use **AI Agent Skill** (`SKILL.md`) & **MCP Server** (`mcp/pu_thesis_mcp.py`) for Claude Code, Cursor, Antigravity, and Codex
@@ -130,9 +131,9 @@ Available MCP tools:
 ├── references.bib                    # Sample Harvard bibliography
 ├── Makefile & latexmkrc              # Build & check automation
 ├── frontmatter/                      # Declaration, Recommendation, Certificate, Abstract, Lists
-├── chapters/                         # Demo Chapters 1–5 with placeholder/lorem content
-├── backmatter/appendices.tex         # Sample Appendices A–B
-├── figures/pu_logo.png               # Pokhara University crest
+├── chapters/                         # Full public-safe sample thesis (Chapters 1–5)
+├── backmatter/appendices.tex         # Sample Appendices A–C
+├── figures/                          # PU crest + grayscale vector sample charts
 ├── docs/
 │   └── MSC_Thesis_Guidelines_PU_FoST_2019.pdf
 ├── tools/

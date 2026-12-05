@@ -1,13 +1,17 @@
 \chapter{CONCLUSION AND RECOMMENDATIONS}
 
 \section{Conclusion}
-This demonstration template illustrates how a Pokhara University Faculty of Science and Technology MSc thesis is structured and typeset using an email spoofing measurement theme with synthetic figures and placeholder prose. Replace the placeholder findings in Chapters 1--5 with your verified experimental conclusions, keeping paragraphs connected and avoiding unsupported claims.
+This study measured email spoofing protection across 1,976 Nepali institutional and government domain names (1,246 mail domains and 730 non-mail names) using passive public DNS queries evaluated under RFC 9989. Validation against an independent reference tool confirmed full agreement across all 1,246 mail domains. Across the 1,246 mail domains in the November 15, 2026 baseline, 59.3\% (739 of 1,246) lacked an enforcing \texttt{quarantine} or \texttt{reject} policy, with exposure highest among universities (84.0\%) and capital-market firms (69.6\%) and lowest among regulated banks (37.5\%). Protection in the public sector is heavily concentrated on the shared \texttt{mx<n>.nepal.gov.np} platform, where template uniformity and missing operator-level report authorization account for hundreds of affected domains.
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+\section{Contributions}
+The primary contributions of this work are: (1) a regulator-grounded, mail-domain-mapped dataset of Nepali institutions evaluated under RFC 9989 alongside an RFC 7489 sensitivity check; (2) empirical quantification of shared-platform template homogeneity and single-operator reporting gaps; and (3) a reproducible passive measurement baseline designed for pre- and post-notification evaluation with Nepal's National Cyber Security Centre.
+
+\section{Limitations}
+Measurements reflect published DNS records rather than live receiver filtering behavior. Fixed-selector DKIM probing yields a lower-bound count, 233 listed institutions could not be matched to a verified domain, and cross-sectional logistic regression coefficients represent statistical associations rather than causal mechanisms.
 
 \section{Recommendations}
-Future extensions of this work may explore the following directions:
 \begin{enumerate}
-\item Longitudinal tracking of DMARC enforcement transitions following responsible disclosure.
-\item Automated validation of BIMI and MTA-STS adoption alongside SPF and DMARC records.
+\item \textbf{Shared Platform Operators:} Publish the standard enforcing DMARC record for the remaining unconfigured domains hosted on \texttt{mx<n>.nepal.gov.np} and add the missing RFC 9990/9991 cross-domain report-authorization records at \texttt{nitc.gov.np}.
+\item \textbf{Sector Regulators and Universities:} Require \texttt{p=quarantine} or \texttt{p=reject} baselines across universities, insurers, and capital-market firms, and fix syntax or lookup-limit errors in existing SPF records.
+\item \textbf{Non-Mail Domain Owners:} Lock inactive or web-only domains with \texttt{v=spf1 -all} and DMARC \texttt{p=reject} so attackers cannot spoof non-mail institutional subdomains.
 \end{enumerate}

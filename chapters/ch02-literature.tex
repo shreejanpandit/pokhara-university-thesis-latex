@@ -1,25 +1,51 @@
 \chapter{LITERATURE REVIEW}
 
-\section{Email Authentication Protocols}
-The Sender Policy Framework formalized authorized sender verification via DNS TXT queries \parencite{kitterman2014}. Subsequently, DMARC unified SPF and DKIM alignment with explicit receiver enforcement policies \parencite{kucherawy2015}. \textcite{hu2018} conducted an early large-scale measurement of DMARC adoption and highlighted the gap between record presence and strict enforcement.
+\section{Governing Standards}
+Email spoofing mitigation relies on interlocking DNS specifications published by the Internet Engineering Task Force (IETF). RFC 7208 defines SPF, requiring records to begin with \texttt{v=spf1} and imposing a strict limit of ten DNS-querying mechanisms across nested includes to prevent amplification abuse \parencite{kitterman2014rfc7208}. RFC 7489 originally specified DMARC using a public suffix list for organizational domain discovery and supported partial enforcement via the \texttt{pct} tag \parencite{kucherawy2015rfc7489}.
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur sodales ligula in libero. Sed dignissim lacinia nunc. Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor.
+In May 2026, RFC 9989 superseded RFC 7489, replacing public suffix matching with a deterministic DNS tree walk of up to eight labels, introducing the \texttt{np} tag for non-existent domains, and relegating \texttt{pct}, \texttt{rf}, and \texttt{ri} to historic status \parencite{herr2026rfc9989}. Companion documents RFC 9990 and RFC 9991 govern aggregate and failure reporting, specifying that external report destinations must publish explicit authorization records before conforming receivers transmit reports \parencite{brotman2026rfc9990,jones2026rfc9991}.
 
-\section{Empirical DNS Measurement Studies}
-Prior measurement studies documented common deployment errors including excessive DNS lookups, missing aggregate reporting tags, and wildcard subdomain exposure \parencite{tatang2021,durumeric2015}. Table~\ref{tab:lit-summary} summarizes representative works reviewed in this demonstration chapter.
+\section{Large-Scale Adoption Measurements}
+Early internet-wide studies demonstrated rapid adoption of transport encryption and SPF alongside low DMARC enforcement outside major webmail providers \parencite{durumeric2015}. \textcite{maroofi2021} scanned global domains and high-profile institutions across 139 countries, demonstrating that targeted notification to national CSIRTs increased remediation to 23.2\% compared with 0.2\% in untargeted campaigns. \textcite{tatang2021} tracked adoption longitudinally to expose persistent deployment flaws, while \textcite{czybik2023} examined 12 million SPF records and found that 2.9\% suffered from syntax errors or ineffective mechanisms.
 
-\begin{table}[!htbp]
-\caption{Summary of representative email authentication measurement studies (demonstration entries).}
-\label{tab:lit-summary}
-\begin{tabularx}{\textwidth}{@{}p{3.8cm}p{3.0cm}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\section{Government and Sectoral Censuses}
+Country-focused measurements have repeatedly uncovered disparities between central portals and local agencies. \textcite{kopriva2022} surveyed top-level \texttt{gov.<cc>} domains across multiple nations, whereas \textcite{gebhard2023} documented high error rates among state, county, and municipal domains in the United States. \textcite{bartoli2023} highlighted structural dependence on shared network infrastructure across European and North American government mail domains.
+
+More recently, \textcite{luvizotto2026} analyzed DMARC across 301 country-code top-level domains, including 98 Nepali \texttt{gov.np} names in their public dataset \parencite{luvizotto2026data}, observing frequent cross-border reporting destinations. \textcite{kobayashi2026} modeled sector-specific adoption dynamics across 6,000 Japanese domains, and \textcite{khalil2026} conducted a passive DNS census of all 103 recognized Iraqi universities, finding 93 spoofable and identifying single-provider concentration as a decisive structural factor.
+
+\section{Shared Infrastructure and Reporting Compliance}
+Shared hosting introduces systemic exposure when template configurations are lax or omitted. \textcite{wang2024breakspf} demonstrated that overly permissive SPF records on shared cloud and content-delivery infrastructure allow attackers to pass SPF checks from co-hosted tenants. On the reporting side, \textcite{hureau2024} evaluated major email receivers and observed widespread non-compliance with external report-authorization verification, underscoring that DNS-level reporting errors must be audited separately from receiver behavior.
+
+\section{Existing Measurement Instruments}
+Mature validation platforms such as \texttt{checkdmarc} \parencite{whalen_checkdmarc} and \texttt{Internet.nl} \parencite{internetnl}, alongside academic tools reviewed by \textcite{dangelone2023}, already implement RFC-compliant checks for SPF, DMARC, MTA-STS, TLS-RPT, and DNSSEC. Rather than claiming a novel scanner as a contribution, this study employs a reproducible Python instrument cross-checked row-by-row against \texttt{checkdmarc}.
+
+\section{Literature Matrix}
+Table~\ref{tab:lit-matrix} summarizes the primary standards, empirical studies, and validation tools informing this research.
+
+\begin{xltabular}{\textwidth}{@{}>{\RaggedRight\arraybackslash\hsize=0.80\hsize}X>{\RaggedRight\arraybackslash\hsize=0.95\hsize}X>{\RaggedRight\arraybackslash\hsize=1.35\hsize}X>{\RaggedRight\arraybackslash\hsize=0.90\hsize}X@{}}
+\caption{Summary of standards, prior measurements, and tools reviewed in this study.}\label{tab:lit-matrix}\\
 \toprule
-Work & Protocol Focus & Measurement Method & Key Observation \\
+Work & Scope / Population & Contribution to Study & Review Depth \\
 \midrule
-\textcite{durumeric2015} & SPF, DKIM, STARTTLS & Active & Rapid adoption with weak enforcement \\
-\textcite{hu2018} & SPF and DMARC & Passive DNS & High rate of \texttt{p=none} monitoring records \\
-\textcite{tatang2021} & DMARC ecosystem & Longitudinal DNS & Slow transition toward \texttt{p=reject} \\
+\endfirsthead
+\toprule
+Work & Scope / Population & Contribution to Study & Review Depth \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endlastfoot
+\textcite{herr2026rfc9989} & IETF standard & Headline RFC 9989 classification & Full text \\
+\textcite{brotman2026rfc9990} & IETF standard & Aggregate report authorization & Full text \\
+\textcite{jones2026rfc9991} & IETF standard & Failure report authorization & Full text \\
+\textcite{kucherawy2015rfc7489} & IETF standard & Sensitivity check (\texttt{pct}) & Full text \\
+\textcite{kitterman2014rfc7208} & IETF standard & SPF syntax and lookup limit & Full text \\
+\textcite{maroofi2021} & Global & Notification remediation benchmark & Full text \\
+\textcite{luvizotto2026} & 301 ccTLDs & Prior \texttt{gov.np} baseline & Abstract \& data \\
+\textcite{khalil2026} & Iraqi universities & Census design and concentration & Preprint \\
+\textcite{wang2024breakspf} & Shared hosts & Shared-infrastructure risk & Abstract \\
+\textcite{hureau2024} & Email receivers & Report-authorization compliance & Abstract \\
+\textcite{whalen_checkdmarc} & Open software & Independent validation baseline & Documentation \\
+\end{xltabular}
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas mattis. Sed convallis tristique sem. Proin ut ligula vel nunc egestas porttitor \parencite{kunwar2019,acharya2019}.
+\section{Summary of the Gap}
+While passive DNS measurement methods are well established, existing literature lacks a regulator-grounded census of Nepali institutions measured at their operational mail domains under RFC 9989, an empirical quantification of the shared \texttt{mx<n>.nepal.gov.np} government mail template, and a controlled weekly baseline preceding national CSIRT notification.

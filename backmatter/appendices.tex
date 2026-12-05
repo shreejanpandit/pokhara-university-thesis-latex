@@ -1,38 +1,64 @@
 % backmatter/appendices.tex — Appendices (referenced in frontmatter/appendices_list.tex)
-\chapter{DNS Record Taxonomy}
-\label{app:taxonomy}
+\chapter{RFC 9989 and RFC 7489 Classification Rules}
+\label{app:rules}
 
-This appendix demonstrates how supplementary tables or taxonomies are formatted under the Pokhara University guideline. Long tables spanning multiple pages may use the \texttt{xltabular} environment.
+Table~\ref{tab:app-rules} summarizes the classification differences between RFC 9989 (headline) and RFC 7489 (sensitivity check) implemented in the passive DNS measurement scanner.
 
 \begin{table}[!htbp]
-\caption{Sample SPF and DMARC classification states used in the demonstration template.}
-\label{tab:app-taxonomy}
-\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\caption{Comparison of DMARC classification rules under RFC 9989 and RFC 7489.}
+\label{tab:app-rules}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-State & Protocol & Description \\
+Feature & RFC 9989 (Headline) & RFC 7489 (Sensitivity) \\
 \midrule
-\texttt{permerror} & SPF & Syntactically invalid record or more than 10 DNS lookups. \\
-\texttt{p=none} & DMARC & Monitor-only policy; spoofed mail is not blocked. \\
-\texttt{p=reject} & DMARC & Strict enforcement instructing receivers to reject unaligned mail. \\
+Policy discovery & DNS tree walk up to 8 labels & Public Suffix List lookup \\
+\texttt{pct < 100} tag & Historic; ignored (full policy applies) & Partial enforcement; counted as partial \\
+Non-existent domains & Dedicated \texttt{np=} tag supported & Falls back to \texttt{sp=} / \texttt{p=} \\
+Testing tag (\texttt{t=y}) & Lowers effective policy by one level & Advisory testing indicator \\
+Report authorization & Required per RFC 9990 / RFC 9991 & Required per Section 7.1 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\chapter{Measurement Configuration}
-\label{app:config}
+\chapter{Misconfiguration Taxonomy}
+\label{app:taxonomy}
 
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+Table~\ref{tab:app-taxonomy} defines the severity categories used to classify DNS authentication findings without naming individual vulnerable domains.
 
 \begin{table}[!htbp]
-\caption{Demonstration passive DNS resolver settings.}
-\label{tab:app-config}
-\begin{tabularx}{\textwidth}{@{}p{4.5cm}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\caption{Classification taxonomy for DNS email-authentication findings.}
+\label{tab:app-taxonomy}
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}p{3.8cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-Parameter & Value & Notes \\
+Category & Finding & Operational Impact \\
 \midrule
-Query types & MX, TXT & Queried over UDP/TCP with fallback \\
-Timeout & 5.0 s & Per-query DNS timeout \\
-Retries & 2 & Maximum retry attempts on transient failure \\
+Misconfiguration & Duplicate DMARC / SPF permerror & Receivers discard policy or fail SPF \\
+Weak setting & \texttt{p=none}, \texttt{sp=} weaker, \texttt{+all} & Spoofed messages are not blocked \\
+Reporting & Unverified external \texttt{rua}/\texttt{ruf} & Conforming receivers drop telemetry \\
+Hygiene & Private IPv4 ranges in SPF & Non-routable addresses waste lookups \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Pooled Baseline Summary}
+\label{app:pooled}
+
+Because government domains comprise 82.6\% of all mail domains (1,029 of 1,246), Table~\ref{tab:app-pooled} provides the pooled summary solely for completeness rather than as a headline statistic.
+
+\begin{table}[!htbp]
+\caption{Pooled RFC 9989 DMARC summary across all 1,246 mail domains (November 15, 2026 baseline).}
+\label{tab:app-pooled}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrrl@{}}
+\toprule
+Effective Policy (RFC 9989) & Domains ($n$) & Share (\%) & Posture \\
+\midrule
+\texttt{p=reject} & 25 & 2.0\% & Enforcing (Protected) \\
+\texttt{p=quarantine} & 482 & 38.7\% & Enforcing (Protected) \\
+\texttt{p=none} & 62 & 5.0\% & Monitoring (Spoofable) \\
+No DMARC record & 677 & 54.3\% & Unconfigured (Spoofable) \\
+\midrule
+Total spoofable (\texttt{p=none} or absent) & 739 & 59.3\% & Combined spoofable \\
+All mail domains & 1,246 & 100.0\% & Full baseline census \\
 \bottomrule
 \end{tabularx}
 \end{table}

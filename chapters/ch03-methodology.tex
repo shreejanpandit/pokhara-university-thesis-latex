@@ -1,59 +1,90 @@
 \chapter{METHODOLOGY}
 
 \section{Research Design}
-This demonstration study follows a quantitative passive measurement design. Public DNS records (\texttt{MX}, \texttt{TXT} for SPF, and \texttt{\_dmarc} \texttt{TXT} records) are queried once per domain and evaluated deterministically against RFC rules. Fig.~\ref{fig:study-design} illustrates the overall measurement workflow.
+This research employs a passive, quantitative, observational census design supplemented by longitudinal weekly snapshots. Only publicly published DNS resource records are queried via public recursive resolvers without transmitting email or interacting with institutional servers. Fig.~\ref{fig:study-design} summarizes the end-to-end measurement pipeline.
 
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[
-  node distance=0.9cm,
-  block/.style={draw, minimum width=3.4cm, minimum height=0.9cm, align=center, font=\fontsize{11}{13}\selectfont},
+  node distance=0.85cm,
+  block/.style={draw, minimum width=4.8cm, minimum height=0.85cm, align=center, font=\fontsize{11}{13}\selectfont},
   arr/.style={-{Stealth[length=2.2mm]}, thick}
 ]
-\node[block] (dom) {Curated Domain List};
-\node[block, below=of dom] (dns) {Polite Passive DNS Resolver};
-\node[block, line width=1.2pt, below=of dns] (parse) {RFC-Based SPF \& DMARC Parser};
-\node[block, dashed, below=of parse] (stats) {Sector Protection \& Error Summary};
-\draw[arr] (dom) -- (dns);
-\draw[arr] (dns) -- (parse);
-\draw[arr] (parse) -- (stats);
+\node[block] (pop) {Official Regulator Lists + CT Logs\\(1,976 DNS Names; 1,246 Mail Domains)};
+\node[block, below=of pop] (dns) {Passive Dual-Resolver DNS Queries\\(1.1.1.1 and 8.8.8.8)};
+\node[block, line width=1.2pt, below=of dns] (cls) {RFC 9989 \& RFC 7489 Classification\\+ \texttt{checkdmarc} Cross-Validation};
+\node[block, dashed, below=of cls] (out) {Sector Tables, Shared-Platform Audit,\\Logistic Model, Weekly Snapshots};
+\draw[arr] (pop) -- (dns);
+\draw[arr] (dns) -- (cls);
+\draw[arr] (cls) -- (out);
 \end{tikzpicture}
-\caption{Demonstration passive DNS measurement pipeline (thick border denotes rule-based classifier; dashed border denotes reporting).}
+\caption{Overall study design and passive DNS measurement pipeline (thick border denotes deterministic classification and validation; dashed border denotes reporting outputs).}
 \label{fig:study-design}
 \end{figure}
 
-\section{Dataset Description}
-Table~\ref{tab:dataset-splits} shows synthetic placeholder domain counts across three institutional sectors to demonstrate table layout under the Pokhara University guideline.
+\section{Population Construction}
+Institutions were compiled from official Nepali regulatory inventories—Nepal Rastra Bank (NRB) for banks and payment operators, Securities Board of Nepal (SEBON) for capital-market firms, Nepal Insurance Authority (NIA) for insurers, Ministry of Federal Affairs and General Administration (MoFAGA) for local governments, and University Grants Commission (UGC) for universities—supplemented by \texttt{gov.np} names observed in Certificate Transparency (CT) logs (\texttt{crt.sh}). Each institution was mapped to its operational mail domain whenever its published contact address differed from its website domain. A total of 233 listed institutions lacked a verifiable domain and were excluded rather than guessed. Table~\ref{tab:population} details the 1,976 names and 1,246 mail domains in the baseline snapshot.
 
 \begin{table}[!htbp]
-\caption{Synthetic demonstration domain inventory across institutional sectors.}
-\label{tab:dataset-splits}
-\begin{tabularx}{\textwidth}{@{}p{4.8cm}rrr@{}}
+\caption{Population inventory across official lists and Certificate Transparency sources (November 15, 2026 snapshot).}
+\label{tab:population}
+\begin{tabularx}{\textwidth}{@{}p{7.8cm}rr@{}}
 \toprule
-Sector (Demo) & Sampled Domains & Valid MX & Enforced DMARC \\
+Group / Source & Listed Names & Mail Domains \\
 \midrule
-Government & 400 & 320 & 64 \\
-Financial & 350 & 340 & 204 \\
-Higher Education & 250 & 220 & 44 \\
+Local governments (MoFAGA list) & 754 & 743 \\
+Provincial \texttt{gov.np} without MX (CT logs) & 532 & 0 \\
+\texttt{gov.np} mail domains (CT logs) & 281 & 281 \\
+\texttt{gov.np} without MX (CT logs) & 159 & 0 \\
+Banks and financial institutions (NRB list) & 80 & 80 \\
+Capital-market firms (SEBON list) & 56 & 56 \\
+Insurers (NIA list) & 35 & 35 \\
+Universities (UGC list) & 26 & 25 \\
+Provincial \texttt{gov.np} without MX (prior inventory) & 25 & 0 \\
+Payment firms (NRB PSO/PSP list) & 21 & 19 \\
+Other \texttt{gov.np} / provincial / telecom domains & 7 & 7 \\
 \midrule
-Total (Synthetic) & 1,000 & 880 & 312 \\
+Total & 1,976 & 1,246 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\section{Measurement Instrument and Classification Rules}
+Scanner version 2.2.0 queries public resolvers \texttt{1.1.1.1} and \texttt{8.8.8.8}, storing immutable weekly JSON/CSV snapshots stamped with SHA-256 hashes. For each domain, the scanner records MX hosts, SPF records evaluated under RFC 7208 (including the ten-lookup limit across nested includes), DMARC policies resolved via the RFC 9989 DNS tree walk, legacy RFC 7489 classifications retaining \texttt{pct}, and RFC 9990/9991 cross-domain report authorization records. Secondary security records—DKIM across twelve common selectors, MTA-STS, TLS-RPT, and DNSSEC—are recorded via \texttt{checkdmarc} \parencite{whalen_checkdmarc}.
+
+\section{Validation}
+Four validation checks ensure measurement accuracy:
+\begin{enumerate}
+\item \textbf{Independent Cross-Check:} All 1,246 mail domains were independently evaluated using \texttt{checkdmarc 6.0.4}, achieving 100\% agreement (1,246 of 1,246) across all nine compared fields after fixing two early SPF parsing bugs.
+\item \textbf{Known-Answer Unit Tests:} Synthetic test vectors derived directly from RFC 7208 and RFC 9989 verify tree-walk depth, tag precedence, and lookup counting.
+\item \textbf{Stratified Manual Audit:} Thirty randomly sampled domains were verified manually against raw \texttt{dig} responses.
+\item \textbf{Dual-Resolver Recording:} Discrepancies between \texttt{1.1.1.1} and \texttt{8.8.8.8} are flagged explicitly per domain.
+\end{enumerate}
+
 \section{Mathematical Model}
-Let $\mathcal{D}$ denote the set of sampled mail domains in a sector. For each domain $d \in \mathcal{D}$, let $e(d) \in \{0, 1\}$ equal $1$ if the domain publishes a valid DMARC record with policy \texttt{quarantine} or \texttt{reject}, and $0$ otherwise. The spoofable share $S(\mathcal{D})$ is defined in \eqnref{eq:spoofable}:
+Because government domains constitute 82.6\% of all mail domains (1,029 of 1,246), outcomes are computed per sector rather than pooled in the headline. Let $\mathcal{D}_g$ denote the set of mail domains in sector group $g$, and let $y_d \in \{0, 1\}$ indicate whether domain $d \in \mathcal{D}_g$ is spoofable under RFC 9989 ($y_d = 1$ if effective policy is \texttt{p=none} or missing). The sector spoofable share $S_g$ is given by \eqnref{eq:spoof-share}:
 
 \begin{equation}
-S(\mathcal{D}) = \frac{1}{|\mathcal{D}|} \sum_{d \in \mathcal{D}} \bigl(1 - e(d)\bigr)
-\label{eq:spoofable}
+S_g = \frac{1}{|\mathcal{D}_g|} \sum_{d \in \mathcal{D}_g} y_d
+\label{eq:spoof-share}
 \end{equation}
 
-Similarly, the configuration error rate $E_k(\mathcal{D})$ for failure category $k$ is computed via \eqnref{eq:err-rate}:
+For comparison across sectors, exact Clopper--Pearson 95\% confidence intervals $[p_L, p_U]$ for $k$ spoofable domains out of $n = |\mathcal{D}_g|$ are derived from the Beta quantile relation in \eqnref{eq:cp-ci}:
 
 \begin{equation}
-E_k(\mathcal{D}) = \frac{1}{|\mathcal{D}|} \sum_{d \in \mathcal{D}} \mathbb{I}\!\left(\text{error}_k(d) = 1\right)
-\label{eq:err-rate}
+p_L = B^{-1}\!\left(\frac{\alpha}{2};\, k,\, n - k + 1\right), \quad
+p_U = B^{-1}\!\left(1 - \frac{\alpha}{2};\, k + 1,\, n - k\right)
+\label{eq:cp-ci}
 \end{equation}
 
-where $\mathbb{I}(\cdot)$ denotes the indicator function.
+where $\alpha = 0.05$. To examine structural correlates of enforcement ($z_d = 1 - y_d$), a multivariable logistic regression models log-odds via \eqnref{eq:logit}:
+
+\begin{equation}
+\log\!\left(\frac{\Pr(z_d = 1 \mid \mathbf{x}_d)}{1 - \Pr(z_d = 1 \mid \mathbf{x}_d)}\right) = \beta_0 + \boldsymbol{\beta}^\top \mathbf{x}_d
+\label{eq:logit}
+\end{equation}
+
+where $\mathbf{x}_d$ encodes sector indicators, mail provider class (including the shared \texttt{mx<n>.nepal.gov.np} platform), and SPF validity. Both ordinary and mail-provider cluster-robust standard errors are reported alongside cross-validated Area Under the Receiver Operating Characteristic Curve (AUC).
+
+\section{Notification Protocol and Ethical Considerations}
+Responsible disclosure materials targeting the NCSC were prepared in advance, specifying a two-week pre-notification baseline and at least eight weeks of post-notification weekly monitoring across notified versus non-notified sectors. All measurements strictly obey passive DNS rules: no spoofed mail is sent, no port is scanned, all mailbox local-parts are masked in reporting outputs, and individual vulnerable institution identities are withheld from public outputs pending responsible remediation.
