@@ -1,21 +1,19 @@
-# Pokhara University (FoST) MSc Thesis LaTeX Template + AI Agent Toolkit
+# Pokhara University Thesis LaTeX Template, Guideline & Sample
 
-A ready-to-compile LaTeX template strictly implementing **Pokhara University, Faculty of Science and Technology (FoST)** — *"A Guideline for the Preparation of Master's Thesis"* (September 2019), bundled with:
+A complete, ready-to-compile **Pokhara University MSc Thesis LaTeX template**, bundled with the **official Pokhara University thesis guideline PDF**, a **full 34-page public-safe sample thesis**, a **Word (`.docx`) / Markdown (`.md`) → LaTeX converter**, and an **AI Agent Skill & MCP server**.
 
-- Exact typography, margins, preliminary pages, TOC/LOT/LOF formatting, and Harvard citations (`pu-fost-thesis.cls`)
-- Official guideline PDF included for side-by-side verification ([`docs/MSC_Thesis_Guidelines_PU_FoST_2019.pdf`](docs/MSC_Thesis_Guidelines_PU_FoST_2019.pdf))
-- Complete, public-safe **full sample MSc thesis** (`main.pdf`, 34 pages) demonstrating email authentication & spoofing posture measurement under RFC 9989 using aggregate statistics and `[Your Full Name]` placeholders
-- Zero-dependency **Word (`.docx`) / Markdown (`.md`) / Text (`.txt`) → PU LaTeX** converter (`tools/convert_to_pu_latex.py`)
-- Automated guideline compliance checker (`tools/verify_guideline.py`)
-- Ready-to-use **AI Agent Skill** (`SKILL.md`) & **MCP Server** (`mcp/pu_thesis_mcp.py`) for Claude Code, Cursor, Antigravity, and Codex
+### Quick Downloads & Links
+- **Official Guideline PDF**: [`docs/Pokhara_University_MSc_Thesis_Guidelines.pdf`](docs/Pokhara_University_MSc_Thesis_Guidelines.pdf) — exact official copy of *A Guideline for the Preparation of Master's Thesis* (Pokhara University, Faculty of Science and Technology, September 2019), on which every margin, heading, frontmatter page, caption, and citation rule in this template is built.
+- **Full Sample Thesis PDF**: [`main.pdf`](main.pdf) — 34-page complete sample MSc thesis (*Email Spoofing Protection of Nepali Institutions: A Passive DNS Measurement of SPF and DMARC Deployment Under RFC 9989*) with cover, title page, frontmatter, tables, grayscale vector charts, Harvard references, and appendices (`[Your Full Name]` placeholders ready to replace).
+- **LaTeX Class & Compliance Tools**: `pu-fost-thesis.cls`, zero-dependency `.docx`/`.md`/`.txt` converter (`tools/convert_to_pu_latex.py`), automated guideline verifier (`tools/verify_guideline.py`), AI Skill (`SKILL.md`), and MCP Server (`mcp/pu_thesis_mcp.py`).
 
 ---
 
 ## Why This Template?
 
-Most unofficial LaTeX templates leave dotted TOC leaders, wrong heading sizes, APA citations, or wrong caption alignment. Every measurement in [`pu-fost-thesis.cls`](pu-fost-thesis.cls) was calibrated directly against the official Pokhara University FoST 2019 guideline and sample appendices:
+Most unofficial LaTeX templates leave dotted TOC leaders, wrong heading sizes, APA citations, or wrong caption alignment. Every measurement in [`pu-fost-thesis.cls`](pu-fost-thesis.cls) was calibrated directly against the official [`Pokhara_University_MSc_Thesis_Guidelines.pdf`](docs/Pokhara_University_MSc_Thesis_Guidelines.pdf):
 
-| Guideline Rule | PU FoST 2019 Requirement | Implemented in Template |
+| Guideline Rule | Official Pokhara University Requirement | Implemented in Template |
 | --- | --- | --- |
 | **Paper & Margins** | A4; 3.0 cm left, 2.5 cm top/bottom/right | `geometry` in `pu-fost-thesis.cls` |
 | **Font Family** | Times New Roman everywhere (including URLs & math symbols) | XeLaTeX `fontspec` + `unicode-math` |
@@ -36,8 +34,8 @@ Most unofficial LaTeX templates leave dotted TOC leaders, wrong heading sizes, A
 Requires **TeX Live** (XeLaTeX + `biber`) and **Times New Roman** installed on your system (standard on macOS and Windows; on Ubuntu/Debian install `ttf-mscorefonts-installer` or Liberation/Times equivalent).
 
 ```bash
-git clone https://github.com/shreejanpandit/pu-fost-msc-thesis-latex.git my-msc-thesis
-cd my-msc-thesis
+git clone https://github.com/shreejanpandit/pokhara-university-thesis-latex.git my-thesis
+cd my-thesis
 make
 ```
 
@@ -49,12 +47,12 @@ This builds `main.pdf` cleanly with XeLaTeX and Biber.
 2. Open **Menu → Compiler → XeLaTeX**.
 3. Click **Recompile**.
 
-### 3. Customize Your Thesis
+### 3. Customize for Your Own Thesis
 
 1. Edit [`metadata.tex`](metadata.tex) with your title, name, PU registration number, supervisor, and keywords.
 2. Replace `figures/pu_logo.png` only if your college/school uses a different crest (default is the Pokhara University logo).
 3. Update [`frontmatter/acknowledgements.tex`](frontmatter/acknowledgements.tex), [`frontmatter/abstract.tex`](frontmatter/abstract.tex), [`frontmatter/abbreviations.tex`](frontmatter/abbreviations.tex), and [`frontmatter/appendices_list.tex`](frontmatter/appendices_list.tex).
-4. Write your chapters in [`chapters/ch01-introduction.tex`](chapters/ch01-introduction.tex) – [`chapters/ch05-conclusion.tex`](chapters/ch05-conclusion.tex) and bibliography entries in [`references.bib`](references.bib).
+4. Replace the sample chapters in [`chapters/ch01-introduction.tex`](chapters/ch01-introduction.tex) – [`chapters/ch05-conclusion.tex`](chapters/ch05-conclusion.tex), [`backmatter/appendices.tex`](backmatter/appendices.tex), and [`references.bib`](references.bib) with your own work.
 
 ---
 
@@ -95,7 +93,7 @@ This repo ships ready for **Claude Code**, **Cursor**, **Antigravity**, and **Op
 
 ### Agent Skill (`SKILL.md`)
 - Included at [`.agents/skills/pu-thesis-latex/SKILL.md`](.agents/skills/pu-thesis-latex/SKILL.md) and [`.claude/skills/pu-thesis-latex/SKILL.md`](.claude/skills/pu-thesis-latex/SKILL.md), alongside [`AGENTS.md`](AGENTS.md) and [`CLAUDE.md`](CLAUDE.md).
-- Any compatible agent opening this repository automatically learns the PU FoST 2019 constraints, Harvard citation macros (`\parencite`, `\textcite`), caption rules, and conversion pipeline.
+- Any compatible agent opening this repository automatically learns the Pokhara University 2019 thesis constraints, Harvard citation macros (`\parencite`, `\textcite`), caption rules, and conversion pipeline.
 
 ### MCP Server (`mcp/pu_thesis_mcp.py`)
 Configured out of the box in [`.mcp.json`](.mcp.json):
@@ -112,7 +110,7 @@ Configured out of the box in [`.mcp.json`](.mcp.json):
 ```
 
 Available MCP tools:
-- `get_guideline_rules` — structured PU FoST 2019 formatting & citation rules
+- `get_guideline_rules` — structured Pokhara University thesis formatting & citation rules
 - `convert_document_to_latex` — convert `.docx`, `.md`, or `.txt` drafts into template chapters
 - `update_metadata` — cleanly update `metadata.tex`
 - `check_thesis_compliance` — audit `.tex` sources and `main.log`
@@ -124,25 +122,25 @@ Available MCP tools:
 
 ```text
 .
-├── main.tex                          # Document entry point
-├── main.pdf                          # Pre-compiled demo thesis PDF
-├── pu-fost-thesis.cls                # Complete PU FoST 2019 LaTeX class
-├── metadata.tex                      # Title, student, supervisor, keywords
-├── references.bib                    # Sample Harvard bibliography
-├── Makefile & latexmkrc              # Build & check automation
-├── frontmatter/                      # Declaration, Recommendation, Certificate, Abstract, Lists
-├── chapters/                         # Full public-safe sample thesis (Chapters 1–5)
-├── backmatter/appendices.tex         # Sample Appendices A–C
-├── figures/                          # PU crest + grayscale vector sample charts
+├── main.tex                                      # Document entry point
+├── main.pdf                                      # Full 34-page compiled sample thesis PDF
+├── pu-fost-thesis.cls                            # Pokhara University MSc Thesis LaTeX class
+├── metadata.tex                                  # Title, student, supervisor, keywords
+├── references.bib                                # Sample Harvard bibliography
+├── Makefile & latexmkrc                          # Build & check automation
+├── frontmatter/                                  # Declaration, Recommendation, Certificate, Abstract, Lists
+├── chapters/                                     # Full public-safe sample thesis (Chapters 1–5)
+├── backmatter/appendices.tex                     # Sample Appendices A–C
+├── figures/                                      # PU crest + grayscale vector sample charts
 ├── docs/
-│   └── MSC_Thesis_Guidelines_PU_FoST_2019.pdf
+│   └── Pokhara_University_MSc_Thesis_Guidelines.pdf  # Official PU MSc Thesis Guideline PDF
 ├── tools/
-│   ├── convert_to_pu_latex.py        # Word (.docx) / Markdown / Text -> PU LaTeX
-│   └── verify_guideline.py           # Automated PU guideline compliance checker
-├── mcp/pu_thesis_mcp.py              # Zero-dependency stdio MCP server
-├── .agents/skills/pu-thesis-latex/   # Cross-agent Skill
-├── .claude/skills/pu-thesis-latex/   # Claude Code Skill
-└── tests/test_tools.py               # Automated test suite (`make test`)
+│   ├── convert_to_pu_latex.py                    # Word (.docx) / Markdown / Text -> PU LaTeX
+│   └── verify_guideline.py                       # Automated guideline compliance checker
+├── mcp/pu_thesis_mcp.py                          # Zero-dependency stdio MCP server
+├── .agents/skills/pu-thesis-latex/               # Cross-agent Skill
+├── .claude/skills/pu-thesis-latex/               # Claude Code Skill
+└── tests/test_tools.py                           # Automated test suite (`make test`)
 ```
 
 ---
@@ -160,4 +158,4 @@ make         # Full XeLaTeX + Biber build
 ## License
 
 Template files, scripts, skill, and MCP server are released under the [MIT License](LICENSE).  
-[`docs/MSC_Thesis_Guidelines_PU_FoST_2019.pdf`](docs/MSC_Thesis_Guidelines_PU_FoST_2019.pdf) is the official guideline document published by the Faculty of Science and Technology, Pokhara University, Nepal.
+[`docs/Pokhara_University_MSc_Thesis_Guidelines.pdf`](docs/Pokhara_University_MSc_Thesis_Guidelines.pdf) is the official guideline document published by Pokhara University (Faculty of Science and Technology, September 2019).

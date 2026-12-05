@@ -7,7 +7,7 @@ description: Use when drafting, converting from Word/Markdown/text, formatting, 
 
 ## Overview
 
-This repository provides an exact LaTeX implementation of *A Guideline for the Preparation of Master's Thesis* (Faculty of Science and Technology, Pokhara University, September 2019), stored at `docs/MSC_Thesis_Guidelines_PU_FoST_2019.pdf`.
+This repository provides an exact LaTeX implementation of *A Guideline for the Preparation of Master's Thesis* (Faculty of Science and Technology, Pokhara University, September 2019), stored at `docs/Pokhara_University_MSc_Thesis_Guidelines.pdf`.
 
 All layout rules live in `pu-fost-thesis.cls`. Never manually override margins, font sizes, TOC leaders, or spacing inside chapter `.tex` files.
 
