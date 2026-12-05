@@ -1,0 +1,54 @@
+% !TEX root = main.tex
+% !TEX program = xelatex
+% =============================================================================
+% main.tex — Pokhara University FoST MSc Thesis Template
+% Formatted strictly per "A Guideline for the Preparation of Master's Thesis",
+% Faculty of Science and Technology, Pokhara University (September 2019).
+%
+% Build: make   (runs latexmk -xelatex + biber)
+% =============================================================================
+\documentclass{pu-fost-thesis}
+\input{metadata.tex}
+\addbibresource{references.bib}
+
+\begin{document}
+
+% ----- Preliminary pages (PU Guideline Sec. 3.1 & Appendix 10) -----
+\GuidelineCover
+\pagenumbering{roman}\setcounter{page}{1}
+\GuidelineTitlePage                        % page i (number omitted)
+\input{frontmatter/declaration.tex}        % ii
+\input{frontmatter/recommendation.tex}     % iii
+\input{frontmatter/certificate.tex}        % iv
+\input{frontmatter/acknowledgements.tex}   % v
+\input{frontmatter/abstract.tex}           % vi
+
+\tableofcontents
+\clearpage
+\listoftables
+\clearpage
+\listoffigures
+\clearpage
+\input{frontmatter/appendices_list.tex}
+\input{frontmatter/abbreviations.tex}
+
+% ----- Main body (Arabic numerals starting at 1) -----
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/ch01-introduction.tex}
+\input{chapters/ch02-literature.tex}
+\input{chapters/ch03-methodology.tex}
+\input{chapters/ch04-results.tex}
+\input{chapters/ch05-conclusion.tex}
+
+% ----- References (Harvard style) -----
+\clearpage
+\printbibliography[title={REFERENCES},heading=bibintoc]
+
+% ----- Appendices -----
+\appendix
+\input{backmatter/appendices.tex}
+
+\end{document}

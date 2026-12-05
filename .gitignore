@@ -1,0 +1,23 @@
+# macOS & Python
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# LaTeX build artifacts (keep pre-compiled main.pdf for preview, or remove if desired)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.run.xml
+*.toc
+*.xdv
+*.synctex.gz
+
+texput.*

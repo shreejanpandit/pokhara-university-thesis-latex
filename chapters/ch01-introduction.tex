@@ -1,0 +1,64 @@
+\chapter{INTRODUCTION}
+
+\section{Background}
+Email communication underpins administrative, financial, and academic correspondence across public and private institutions \parencite{kunwar2019}. Because the baseline Simple Mail Transfer Protocol (SMTP) lacks built-in origin verification, attackers can forge sender headers unless domain owners publish explicit DNS authentication policies \parencite{kucherawy2015,kitterman2014}. As illustrated in Fig.~\ref{fig:auth-pipeline}, receiving mail servers evaluate SPF and DMARC records published in DNS to classify incoming messages.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm,
+  box/.style={draw, minimum width=2.7cm, minimum height=1.0cm, align=center, font=\fontsize{11}{13}\selectfont},
+  dashedbox/.style={draw, dashed, minimum width=2.7cm, minimum height=1.0cm, align=center, font=\fontsize{11}{13}\selectfont},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[dashedbox] (msg) {Incoming\\SMTP Mail};
+\node[box, right=of msg] (spf) {SPF Lookup\\(TXT Record)};
+\node[box, line width=1.2pt, right=of spf] (dmarc) {DMARC Policy\\Evaluation};
+\node[dashedbox, right=of dmarc] (act) {Deliver /\\Quarantine / Reject};
+\draw[arr] (msg) -- (spf);
+\draw[arr] (spf) -- (dmarc);
+\draw[arr] (dmarc) -- (act);
+\end{tikzpicture}
+\caption{Demonstration email authentication flow across SPF and DMARC DNS checks (dashed boxes denote message boundaries; thick border denotes policy enforcement).}
+\label{fig:auth-pipeline}
+\end{figure}
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat \parencite{acharya2019}.
+
+\section{Statement of the Problem}
+Although DNS authentication standards are mature, empirical measurements frequently observe widespread misconfigurations such as permissive DMARC monitoring policies, broken SPF lookup chains, and unauthenticated non-mail domains \parencite{hu2018}. Without systematic passive DNS auditing, organizations remain unaware that their domains can still be impersonated.
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio. Praesent libero. Sed cursus ante dapibus diam. Sed nisi. Nulla quis sem at nibh elementum imperdiet.
+
+\section{Research Questions}
+This demonstration study outlines the following research questions:
+\begin{enumerate}
+\item What proportion of sampled institutional domains enforce a quarantine or reject DMARC policy?
+\item Which SPF and DMARC syntax or lookup misconfigurations occur most frequently across sectors?
+\item How strongly is policy enforcement correlated with shared mail hosting infrastructure?
+\end{enumerate}
+
+\section{Research Objectives}
+
+\subsection{General Objective}
+The general objective of this demonstration template is to measure email spoofing protection across institutional domains through passive DNS analysis of SPF and DMARC records.
+
+\subsection{Specific Objectives}
+The specific objectives are:
+\begin{enumerate}
+\item To construct a reproducible domain inventory and passive DNS query pipeline.
+\item To classify SPF and DMARC deployment states and syntax errors according to standard specifications.
+\item To evaluate protection disparities across institutional sectors and shared mail platforms.
+\end{enumerate}
+
+\section{Scope and Limitation of the Study}
+This template demonstrates passive DNS measurement of public MX, SPF, and DMARC TXT records. Active SMTP probing, DKIM signature verification of live mail bodies, and internal server log inspection fall outside the scope of passive measurement.
+
+\section{Terminologies and Definitions}
+\begin{itemize}
+\item \textbf{Sender Policy Framework (SPF):} A DNS TXT mechanism specifying authorized sending IP addresses for a domain \parencite{kitterman2014}.
+\item \textbf{DMARC Enforcement:} A policy state (\texttt{p=quarantine} or \texttt{p=reject}) instructing receivers to filter messages failing alignment \parencite{kucherawy2015}.
+\end{itemize}
+
+\section{Organization of the Thesis}
+Chapter 2 reviews prior literature on email authentication protocols and passive DNS measurement. Chapter 3 details the research design, dataset structure, and classification equations. Chapter 4 presents demonstration results and discussion. Chapter 5 concludes the template and outlines recommendations.

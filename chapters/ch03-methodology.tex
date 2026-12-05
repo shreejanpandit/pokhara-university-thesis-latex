@@ -1,0 +1,59 @@
+\chapter{METHODOLOGY}
+
+\section{Research Design}
+This demonstration study follows a quantitative passive measurement design. Public DNS records (\texttt{MX}, \texttt{TXT} for SPF, and \texttt{\_dmarc} \texttt{TXT} records) are queried once per domain and evaluated deterministically against RFC rules. Fig.~\ref{fig:study-design} illustrates the overall measurement workflow.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.9cm,
+  block/.style={draw, minimum width=3.4cm, minimum height=0.9cm, align=center, font=\fontsize{11}{13}\selectfont},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[block] (dom) {Curated Domain List};
+\node[block, below=of dom] (dns) {Polite Passive DNS Resolver};
+\node[block, line width=1.2pt, below=of dns] (parse) {RFC-Based SPF \& DMARC Parser};
+\node[block, dashed, below=of parse] (stats) {Sector Protection \& Error Summary};
+\draw[arr] (dom) -- (dns);
+\draw[arr] (dns) -- (parse);
+\draw[arr] (parse) -- (stats);
+\end{tikzpicture}
+\caption{Demonstration passive DNS measurement pipeline (thick border denotes rule-based classifier; dashed border denotes reporting).}
+\label{fig:study-design}
+\end{figure}
+
+\section{Dataset Description}
+Table~\ref{tab:dataset-splits} shows synthetic placeholder domain counts across three institutional sectors to demonstrate table layout under the Pokhara University guideline.
+
+\begin{table}[!htbp]
+\caption{Synthetic demonstration domain inventory across institutional sectors.}
+\label{tab:dataset-splits}
+\begin{tabularx}{\textwidth}{@{}p{4.8cm}rrr@{}}
+\toprule
+Sector (Demo) & Sampled Domains & Valid MX & Enforced DMARC \\
+\midrule
+Government & 400 & 320 & 64 \\
+Financial & 350 & 340 & 204 \\
+Higher Education & 250 & 220 & 44 \\
+\midrule
+Total (Synthetic) & 1,000 & 880 & 312 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mathematical Model}
+Let $\mathcal{D}$ denote the set of sampled mail domains in a sector. For each domain $d \in \mathcal{D}$, let $e(d) \in \{0, 1\}$ equal $1$ if the domain publishes a valid DMARC record with policy \texttt{quarantine} or \texttt{reject}, and $0$ otherwise. The spoofable share $S(\mathcal{D})$ is defined in \eqnref{eq:spoofable}:
+
+\begin{equation}
+S(\mathcal{D}) = \frac{1}{|\mathcal{D}|} \sum_{d \in \mathcal{D}} \bigl(1 - e(d)\bigr)
+\label{eq:spoofable}
+\end{equation}
+
+Similarly, the configuration error rate $E_k(\mathcal{D})$ for failure category $k$ is computed via \eqnref{eq:err-rate}:
+
+\begin{equation}
+E_k(\mathcal{D}) = \frac{1}{|\mathcal{D}|} \sum_{d \in \mathcal{D}} \mathbb{I}\!\left(\text{error}_k(d) = 1\right)
+\label{eq:err-rate}
+\end{equation}
+
+where $\mathbb{I}(\cdot)$ denotes the indicator function.

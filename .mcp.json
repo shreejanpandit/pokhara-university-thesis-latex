@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pu-thesis": {
+      "command": "python3",
+      "args": ["mcp/pu_thesis_mcp.py"]
+    }
+  }
+}

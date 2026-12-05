@@ -1,0 +1,25 @@
+\chapter{LITERATURE REVIEW}
+
+\section{Email Authentication Protocols}
+The Sender Policy Framework formalized authorized sender verification via DNS TXT queries \parencite{kitterman2014}. Subsequently, DMARC unified SPF and DKIM alignment with explicit receiver enforcement policies \parencite{kucherawy2015}. \textcite{hu2018} conducted an early large-scale measurement of DMARC adoption and highlighted the gap between record presence and strict enforcement.
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur sodales ligula in libero. Sed dignissim lacinia nunc. Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor.
+
+\section{Empirical DNS Measurement Studies}
+Prior measurement studies documented common deployment errors including excessive DNS lookups, missing aggregate reporting tags, and wildcard subdomain exposure \parencite{tatang2021,durumeric2015}. Table~\ref{tab:lit-summary} summarizes representative works reviewed in this demonstration chapter.
+
+\begin{table}[!htbp]
+\caption{Summary of representative email authentication measurement studies (demonstration entries).}
+\label{tab:lit-summary}
+\begin{tabularx}{\textwidth}{@{}p{3.8cm}p{3.0cm}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Work & Protocol Focus & Measurement Method & Key Observation \\
+\midrule
+\textcite{durumeric2015} & SPF, DKIM, STARTTLS & Active & Rapid adoption with weak enforcement \\
+\textcite{hu2018} & SPF and DMARC & Passive DNS & High rate of \texttt{p=none} monitoring records \\
+\textcite{tatang2021} & DMARC ecosystem & Longitudinal DNS & Slow transition toward \texttt{p=reject} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Maecenas mattis. Sed convallis tristique sem. Proin ut ligula vel nunc egestas porttitor \parencite{kunwar2019,acharya2019}.

@@ -1,0 +1,38 @@
+% backmatter/appendices.tex — Appendices (referenced in frontmatter/appendices_list.tex)
+\chapter{DNS Record Taxonomy}
+\label{app:taxonomy}
+
+This appendix demonstrates how supplementary tables or taxonomies are formatted under the Pokhara University guideline. Long tables spanning multiple pages may use the \texttt{xltabular} environment.
+
+\begin{table}[!htbp]
+\caption{Sample SPF and DMARC classification states used in the demonstration template.}
+\label{tab:app-taxonomy}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+State & Protocol & Description \\
+\midrule
+\texttt{permerror} & SPF & Syntactically invalid record or more than 10 DNS lookups. \\
+\texttt{p=none} & DMARC & Monitor-only policy; spoofed mail is not blocked. \\
+\texttt{p=reject} & DMARC & Strict enforcement instructing receivers to reject unaligned mail. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Measurement Configuration}
+\label{app:config}
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+\begin{table}[!htbp]
+\caption{Demonstration passive DNS resolver settings.}
+\label{tab:app-config}
+\begin{tabularx}{\textwidth}{@{}p{4.5cm}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Parameter & Value & Notes \\
+\midrule
+Query types & MX, TXT & Queried over UDP/TCP with fallback \\
+Timeout & 5.0 s & Per-query DNS timeout \\
+Retries & 2 & Maximum retry attempts on transient failure \\
+\bottomrule
+\end{tabularx}
+\end{table}
