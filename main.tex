@@ -29,7 +29,9 @@
 \clearpage
 \listoffigures
 \clearpage
+% BEGIN_APPENDICES_LIST
 \input{frontmatter/appendices_list.tex}
+% END_APPENDICES_LIST
 \input{frontmatter/abbreviations.tex}
 
 % ----- Main body (Arabic numerals starting at 1) -----
@@ -37,18 +39,22 @@
 \pagenumbering{arabic}
 \setcounter{page}{1}
 
+% BEGIN_CHAPTERS
 \input{chapters/ch01-introduction.tex}
 \input{chapters/ch02-literature.tex}
 \input{chapters/ch03-methodology.tex}
 \input{chapters/ch04-results.tex}
 \input{chapters/ch05-conclusion.tex}
+% END_CHAPTERS
 
 % ----- References (Harvard style) -----
 \clearpage
 \printbibliography[title={REFERENCES},heading=bibintoc]
 
 % ----- Appendices -----
+% BEGIN_APPENDICES
 \appendix
 \input{backmatter/appendices.tex}
+% END_APPENDICES
 
 \end{document}

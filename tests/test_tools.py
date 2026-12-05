@@ -145,5 +145,56 @@ class TestPUTools(unittest.TestCase):
         self.assertTrue(comp_payload["ok"])
 
 
+
+    def test_docx_styles_xml_toc_skip_and_main_tex_sync(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            proj = tmp_p / "proj"
+            (proj / "chapters").mkdir(parents=True)
+            (proj / "frontmatter").mkdir()
+            (proj / "backmatter").mkdir()
+            (proj / "main.tex").write_text(
+                "% BEGIN_APPENDICES_LIST\n\\input{frontmatter/appendices_list.tex}\n% END_APPENDICES_LIST\n"
+                "% BEGIN_CHAPTERS\n\\input{chapters/ch01-introduction.tex}\n% END_CHAPTERS\n"
+                "% BEGIN_APPENDICES\n\\appendix\n\\input{backmatter/appendices.tex}\n% END_APPENDICES\n",
+                encoding="utf-8",
+            )
+            docx = tmp_p / "styled.docx"
+            styles_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:style w:type="paragraph" w:styleId="16"><w:name w:val="toc 1"/></w:style>
+  <w:style w:type="paragraph" w:styleId="21"><w:name w:val="Heading1"/></w:style>
+</w:styles>"""
+            rows = "".join(
+                f"<w:tr><w:tc><w:p><w:r><w:t>R{k}</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>V{k}</w:t></w:r></w:p></w:tc></w:tr>"
+                for k in range(1, 15)
+            )
+            doc_xml = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Cover boilerplate to skip</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="16"/></w:pPr><w:r><w:t>Chapter 1: Intro 1</w:t></w:r></w:p>
+    <w:p><w:pPr><w:pStyle w:val="21"/></w:pPr><w:r><w:t>Chapter 1: Intro</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Real body text.</w:t></w:r></w:p>
+    <w:tbl>{rows}</w:tbl>
+    <w:p><w:pPr><w:pStyle w:val="21"/></w:pPr><w:r><w:t>Chapter 6: Extra</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Sixth chapter.</w:t></w:r></w:p>
+  </w:body>
+</w:document>"""
+            with zipfile.ZipFile(docx, "w") as zf:
+                zf.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>')
+                zf.writestr("word/styles.xml", styles_xml)
+                zf.writestr("word/document.xml", doc_xml)
+
+            res = convert_file(docx, proj)
+            self.assertEqual(res["sections"], 2)
+            ch1 = (proj / "chapters" / "ch01-intro.tex" if (proj / "chapters" / "ch01-intro.tex").exists() else proj / "chapters" / "ch01-introduction.tex").read_text(encoding="utf-8")
+            self.assertNotIn("Cover boilerplate", ch1)
+            self.assertIn("xltabular", ch1)
+            m_txt = (proj / "main.tex").read_text(encoding="utf-8")
+            self.assertIn("ch02-literature.tex", m_txt)
+            self.assertIn(r"% \appendix", m_txt)
+
+
 if __name__ == "__main__":
     unittest.main()
